@@ -1,6 +1,6 @@
 # ConsentMate Changelog
 
-## 1.0.6 - Unreleased
+## 1.0.6 - 2026-11-27
 ### Added
 - Added the `consentmate-declaration-heading` class to the cookie declaration's category headings, and a `headingClass` option to `craft.consentmate.declaration()` for the site's own classes
 - Added the `activated` event (and `consentmate:activated` on the document), fired after a choice once the gated markup it allows is in the page. `change` fires before that markup is added, which the README now says
