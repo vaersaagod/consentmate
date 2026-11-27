@@ -129,6 +129,13 @@
 
     let activation = Promise.resolve();
 
+    // With a CSP nonce, only gated markup ConsentMate output is activated:
+    // the server gives it the nonce once the page is rendered, and markup
+    // injected into the page can't know it. Browsers hide the nonce
+    // attribute, so it's read from the property.
+    const isTrusted = (template) => !config.nonce
+        || (template.nonce || template.getAttribute('nonce')) === config.nonce;
+
     const activateGranted = () => {
         const templates = Array.prototype.slice.call(d.querySelectorAll('template[data-consentmate]'));
 
@@ -140,6 +147,13 @@
             }
 
             activated.push(template);
+
+            if (!isTrusted(template)) {
+                console.warn('ConsentMate skipped gated markup without the page\'s nonce. Only markup output by ConsentMate is activated.', template);
+
+                return;
+            }
+
             activation = activation.then(() => activateTemplate(template)).catch((e) => console.error(e));
         });
 

@@ -290,6 +290,8 @@ Keep the Accept all, Reject all and Settings buttons on the first layer, and mak
 
 ConsentMate's scripts get Toolmate's nonce automatically when Toolmate's CSP header is on. Otherwise set `cspNonce` to a string or a callable. Scripts activated after consent are created by the runtime, so a nonce-based policy needs `'strict-dynamic'` in `script-src`.
 
+With a nonce, the runtime only activates gated markup that ConsentMate output: `{% consent %}`, the `|consent` filter, `craft.consentmate.gate()` and the code of services. Each `<template>` it outputs is signed, and once the page is rendered, the signed ones get the request's nonce. A `<template data-consentmate>` that something else put on the page, like markup injected into it, is never run. Gated markup in `{% cache %}` blocks keeps working, since signatures don't change between requests. Don't change gated markup after it's output (with `|replace`, say): it no longer matches its signature, and stays inert.
+
 ## Configuration
 
 ConsentMate is configured in `config/consentmate.php`. See [src/config.php](src/config.php) for every setting, with defaults:

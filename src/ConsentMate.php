@@ -399,8 +399,9 @@ class ConsentMate extends Plugin
     }
 
     /**
-     * Registers the `consentmateHead` template hook, and warns in dev mode
-     * when a page is rendered without it.
+     * Registers the `consentmateHead` template hook, gives gated markup the
+     * CSP nonce once a page is rendered, and warns in dev mode when a page is
+     * rendered without the hook.
      *
      * @return void
      */
@@ -409,6 +410,14 @@ class ConsentMate extends Plugin
         Craft::$app->getView()->hook('consentmateHead', function(): string {
             return $this->getFrontend()->renderHead();
         });
+
+        Event::on(
+            View::class,
+            View::EVENT_AFTER_RENDER_PAGE_TEMPLATE,
+            function(TemplateEvent $event): void {
+                $event->output = $this->getFrontend()->addNonces($event->output);
+            }
+        );
 
         if (!Craft::$app->getConfig()->getGeneral()->devMode) {
             return;

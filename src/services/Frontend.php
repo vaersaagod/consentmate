@@ -39,6 +39,11 @@ class Frontend extends Component
      */
     public const GOOGLE_PRIVACY_URL = 'https://business.safety.google/privacy/';
 
+    /**
+     * The attribute that signs the `<template>` elements ConsentMate outputs.
+     */
+    private const SIGNATURE_ATTRIBUTE = 'data-consentmate-sig';
+
     // Private Properties
     // =========================================================================
 
@@ -214,7 +219,7 @@ class Frontend extends Component
             Craft::warning("Gated markup uses an unknown consent category \"$category\". It will never be shown.", __METHOD__);
         }
 
-        $template = Html::tag('template', $html, ['data-consentmate' => $category]);
+        $template = $this->_templateTag($html, ['data-consentmate' => $category]);
         $placeholder = $options['placeholder'] ?? false;
 
         if (!$placeholder) {
@@ -342,6 +347,62 @@ class Frontend extends Component
         $this->_nonce = \is_string($nonce) && $nonce !== '' ? $nonce : false;
 
         return $this->_nonce ?: null;
+    }
+
+    /**
+     * Gives the gated markup ConsentMate output on a page the CSP nonce, once
+     * the page is rendered. With a nonce, the runtime only activates gated
+     * markup that has it, so a `<template data-consentmate>` that something
+     * else put on the page (like markup injected into it) is never run.
+     *
+     * Only templates with a valid signature get the nonce. Signatures don't
+     * change between requests, so gated markup in `{% cache %}` blocks and
+     * cached site data gets this request's nonce too.
+     *
+     * @param string $output The rendered page
+     * @return string
+     *
+     * @author    Værsågod
+     * @since     1.0.5
+     */
+    public function addNonces(string $output): string
+    {
+        if (!$this->_headRendered || !str_contains($output, self::SIGNATURE_ATTRIBUTE)) {
+            return $output;
+        }
+
+        $nonce = $this->getNonce();
+
+        if ($nonce === null) {
+            return $output;
+        }
+
+        $nonceAttribute = ' nonce="' . Html::encode($nonce) . '"';
+
+        // Offsets are in the original output, which every match is checked
+        // against, so templates inside templates are checked as they were
+        // signed
+        return preg_replace_callback(
+            '/<template ' . self::SIGNATURE_ATTRIBUTE . '="(\d+)-([0-9a-f]{64})"([^>]*)>/',
+            function(array $match) use ($output, $nonceAttribute): string {
+                [$tag, $offset] = $match[0];
+                $length = (int)$match[1][0];
+                $start = $offset + \strlen($tag);
+                $html = (string)substr($output, $start, $length);
+
+                if (
+                    \strlen($html) !== $length ||
+                    substr($output, $start + $length, 11) !== '</template>' ||
+                    !hash_equals($this->_signTemplate($match[3][0], $html), $match[2][0])
+                ) {
+                    return $tag;
+                }
+
+                return '<template' . $nonceAttribute . substr($tag, \strlen('<template'));
+            },
+            $output,
+            flags: PREG_OFFSET_CAPTURE
+        ) ?? $output;
     }
 
     /**
@@ -632,10 +693,41 @@ class Frontend extends Component
             return $code . "\n";
         }
 
-        return Html::tag('template', $code, [
+        return $this->_templateTag($code, [
             'data-consentmate' => $category,
             'data-consentmate-service' => $uid,
         ]) . "\n";
+    }
+
+    /**
+     * Returns gated markup in an inert `<template>`, signed so `addNonces()`
+     * can tell it apart from a `<template>` that something else put on the
+     * page. The signature holds the length of the markup, so the markup can
+     * be found again in the page even when it contains templates itself.
+     *
+     * @param string $html
+     * @param array $attributes
+     * @return string
+     */
+    private function _templateTag(string $html, array $attributes): string
+    {
+        $attributes = Html::renderTagAttributes($attributes);
+        $signature = \strlen($html) . '-' . $this->_signTemplate($attributes, $html);
+
+        return '<template ' . self::SIGNATURE_ATTRIBUTE . '="' . $signature . '"' . $attributes . '>' . $html . '</template>';
+    }
+
+    /**
+     * Returns the signature of a gated `<template>`: a keyed hash of its
+     * attributes and its markup.
+     *
+     * @param string $attributes The rendered attributes, without the signature
+     * @param string $html
+     * @return string
+     */
+    private function _signTemplate(string $attributes, string $html): string
+    {
+        return hash_hmac('sha256', "consentmate-template\0$attributes\0$html", Craft::$app->getConfig()->getGeneral()->securityKey);
     }
 
     /**
