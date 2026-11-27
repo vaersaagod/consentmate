@@ -3,6 +3,11 @@
  #
  #   {{ craft.consentmate.declaration() }}
  #   {{ craft.consentmate.declaration({ headingLevel: 3 }) }}
+ #   {{ craft.consentmate.declaration({ headingLevel: 3, headingClass: 'h3 mt-8' }) }}
+ #
+ # The category headings have the `consentmate-declaration-heading` class, plus
+ # the site's own from `headingClass` (a string or an array), so they can look
+ # like the page's other headings.
  #
  # The status block is filled in by the runtime with the visitor's current
  # consent, and has buttons to change or withdraw it.
@@ -10,6 +15,7 @@
  # Variables: texts, categories (each with its services), options.
  #}
 {% set headingLevel = options.headingLevel ?? 2 %}
+{% set headingClass = ['consentmate-declaration-heading']|merge((options.headingClass ?? null)|explodeClass) %}
 <div class="consentmate-declaration">
     <div class="consentmate-declaration-status" data-consentmate-status>
         <p data-consentmate-status-none>{{ 'You have not made a choice about cookies on this website yet.'|t('consentmate') }}</p>
@@ -26,7 +32,7 @@
 
     {% for category in categories %}
         <section class="consentmate-declaration-category">
-            {{ tag("h#{min(headingLevel, 6)}", { text: category.name }) }}
+            {{ tag("h#{min(headingLevel, 6)}", { class: headingClass, text: category.name }) }}
             {% if category.description %}
                 <p>{{ category.description }}</p>
             {% endif %}

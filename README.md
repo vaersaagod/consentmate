@@ -218,9 +218,10 @@ Cookies set by other websites (like YouTube's) are never sent to this website, s
 ```twig
 {{ craft.consentmate.declaration() }}
 {{ craft.consentmate.declaration({ headingLevel: 3 }) }}
+{{ craft.consentmate.declaration({ headingLevel: 3, headingClass: 'h3 mt-8' }) }}
 ```
 
-Renders every category with its services and cookies, plus the visitor's current consent and buttons to change or withdraw it. Override the template with `declarationTemplate`, or build your own from `craft.consentmate.categories()`.
+Renders every category with its services and cookies, plus the visitor's current consent and buttons to change or withdraw it. The category headings have the `consentmate-declaration-heading` class, and `headingClass` (a string or an array) adds the site's own, so they look like the page's other headings. Override the template with `declarationTemplate`, or build your own from `craft.consentmate.categories()`.
 
 ## Google Consent Mode and Google Tag Manager
 

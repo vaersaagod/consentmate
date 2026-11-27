@@ -1,5 +1,9 @@
 # ConsentMate Changelog
 
+## 1.0.6 - Unreleased
+### Added
+- Added the `consentmate-declaration-heading` class to the cookie declaration's category headings, and a `headingClass` option to `craft.consentmate.declaration()` for the site's own classes
+
 ## 1.0.5 - 2026-11-27
 ### Added
 - Added a warning to the "Manage services" permission: services can add scripts to every page, which also run for logged-in admins

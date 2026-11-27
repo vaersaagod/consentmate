@@ -36,7 +36,7 @@ class ConsentMateVariable
     /**
      * Renders the cookie declaration for the current site.
      *
-     * @param array $options `headingLevel` (default 2), `template`
+     * @param array $options `headingLevel` (default 2), `headingClass` (added to the category headings), `template`
      * @return Markup
      * @throws \Throwable
      *
