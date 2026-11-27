@@ -248,7 +248,7 @@ The bootstrap sets up `window.ConsentMate` before any other script runs:
 
 ```js
 ConsentMate.has('statistics');          // true or false
-ConsentMate.on('change', (state) => {}); // also 'ready'
+ConsentMate.on('change', (state) => {}); // also 'activated' and 'ready'
 ConsentMate.showSettings();
 ConsentMate.show();                     // the banner
 ConsentMate.acceptAll();
@@ -258,6 +258,12 @@ ConsentMate.getState();                 // { id, given, granted, timestamp, gpc 
 
 document.addEventListener('consentmate:change', (event) => console.log(event.detail));
 ```
+
+The events get the same state as `getState()`:
+
+- `change` fires right after a choice, before the gated markup it allows is added. Listeners don't wait for the scripts in that markup to load.
+- `activated` fires after a choice, once the gated markup it allows is in the page and its scripts have run. Use it to do something with that markup, like playing a video the visitor just allowed. It doesn't fire when withdrawing reloads the page.
+- `ready` fires once on load, when the gated markup the visitor had already allowed is in the page. Listeners added after that are called straight away.
 
 Every choice also pushes a `consentmate_update` event to the `dataLayer`.
 

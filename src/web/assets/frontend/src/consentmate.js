@@ -29,6 +29,9 @@
 
     // Events
     // =========================================================================
+    // - change: right after a choice, before the markup it allows is added
+    // - activated: after a choice, once that markup is in the page
+    // - ready: once on load, when the markup already allowed is in the page
 
     const publicState = () => ({
         id: state.id,
@@ -383,7 +386,10 @@
         }
 
         internals.loadGoogleTags(granted);
-        activateGranted();
+
+        // `change` doesn't wait for this, since the scripts in gated markup
+        // can take up to scriptTimeout each to load
+        activateGranted().then(() => emit('activated', publicState()));
     };
 
     const acceptAllList = () => {
