@@ -206,6 +206,7 @@ return [
     'The cookie is no longer ignored.' => 'Informasjonskapselen ignoreres ikke lenger.',
     'Report cleared.' => 'Rapporten er fjernet.',
     'The cookie was added to {service}. Fill in how long it lasts.' => 'Informasjonskapselen ble lagt til i {service}. Fyll inn hvor lenge den varer.',
+    'This cookie can\'t be added to a service: its name has a *, which services treat as a wildcard.' => 'Denne informasjonskapselen kan ikke legges til i en tjeneste: navnet har en *, som tjenester behandler som jokertegn.',
     'The cookie report is turned off in the config.' => 'Rapporten om informasjonskapsler er slått av i konfigurasjonen.',
 
     // CP: presets

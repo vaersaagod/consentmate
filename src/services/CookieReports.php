@@ -63,6 +63,13 @@ class CookieReports extends Component
      */
     public const MAX_REPORTS_PER_SITE = 200;
 
+    /**
+     * The most cookies set without consent reported per declared cookie. A
+     * wildcard (like `_ga_*`) matches any number of names, so made-up ones
+     * could otherwise fill the site's allowance for them.
+     */
+    public const MAX_LEAKS_PER_COOKIE = 10;
+
     // Public Methods
     // =========================================================================
 
@@ -110,10 +117,14 @@ class CookieReports extends Component
             $room[strstr($key, ':', true)]--;
         }
 
+        // Counted the first time a new leak needs room
+        $leaksPerCookie = null;
+
         foreach (\array_slice($cookieNames, 0, self::MAX_COOKIES) as $name) {
             $name = (string)$name;
 
-            if ($name === '' || mb_strlen($name) > 255 || $this->_matchesAny($name, $ignore)) {
+            // A name with a * would be a wildcard once added to a service
+            if ($name === '' || mb_strlen($name) > 255 || str_contains($name, '*') || $this->_matchesAny($name, $ignore)) {
                 continue;
             }
 
@@ -139,6 +150,17 @@ class CookieReports extends Component
             if (!isset($existing["$status:$name"])) {
                 if ($room[$status] <= 0) {
                     continue;
+                }
+
+                if ($status === self::STATUS_LEAK) {
+                    $leaksPerCookie ??= $this->_countLeaksPerCookie(array_keys($existing), $declared);
+                    $pattern = $match['pattern'];
+
+                    if (($leaksPerCookie[$pattern] ?? 0) >= self::MAX_LEAKS_PER_COOKIE) {
+                        continue;
+                    }
+
+                    $leaksPerCookie[$pattern] = ($leaksPerCookie[$pattern] ?? 0) + 1;
                 }
 
                 $existing["$status:$name"] = true;
@@ -275,6 +297,11 @@ class CookieReports extends Component
 
         if (!$report) {
             throw new InvalidArgumentException('Report not found.');
+        }
+
+        // Services treat * as a wildcard, so it would match other cookies too
+        if (str_contains($report['name'], '*')) {
+            throw new InvalidArgumentException(Craft::t('consentmate', 'This cookie can\'t be added to a service: its name has a *, which services treat as a wildcard.'));
         }
 
         /** @var Service|null $service */
@@ -414,6 +441,38 @@ class CookieReports extends Component
         }
 
         return false;
+    }
+
+    /**
+     * Counts a site's reports of cookies set without consent per declared
+     * cookie, by the pattern they matched.
+     *
+     * @param string[] $keys The site's reports, as `status:name`
+     * @param array<int, array{pattern: string, category: string, serviceId: ?int}> $declared
+     * @return array<string, int>
+     */
+    private function _countLeaksPerCookie(array $keys, array $declared): array
+    {
+        $prefix = self::STATUS_LEAK . ':';
+        $counts = [];
+
+        foreach ($keys as $key) {
+            if (!str_starts_with($key, $prefix)) {
+                continue;
+            }
+
+            $name = substr($key, \strlen($prefix));
+
+            // The first match, as in record()
+            foreach ($declared as $cookie) {
+                if (preg_match($cookie['pattern'], $name)) {
+                    $counts[$cookie['pattern']] = ($counts[$cookie['pattern']] ?? 0) + 1;
+                    break;
+                }
+            }
+        }
+
+        return $counts;
     }
 
     /**
