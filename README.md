@@ -322,7 +322,7 @@ ConsentMate is configured in `config/consentmate.php`. See [src/config.php](src/
 
 ## Permissions
 
-- **Manage services**: add and edit services, ask everyone again, and handle the cookie report
+- **Manage services**: add and edit services, ask everyone again, and handle the cookie report. Services can add scripts to every page, which also run for logged-in admins, so only give this permission to people you'd trust as admins
 - **Edit texts**: edit the banner and category copy
 - **View the consent log**
 

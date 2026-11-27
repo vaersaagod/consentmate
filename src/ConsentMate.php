@@ -476,6 +476,7 @@ class ConsentMate extends Plugin
                     'permissions' => [
                         ServicesController::PERMISSION_MANAGE_SERVICES => [
                             'label' => Craft::t('consentmate', 'Manage services'),
+                            'warning' => Craft::t('consentmate', 'Services can add scripts to every page on the website. The scripts also run for logged-in admins and can act on their behalf, so only give this permission to people you would trust as admins.'),
                         ],
                         TextsController::PERMISSION_MANAGE_TEXTS => [
                             'label' => Craft::t('consentmate', 'Edit texts'),

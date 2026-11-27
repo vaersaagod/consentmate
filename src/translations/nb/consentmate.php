@@ -84,6 +84,7 @@ return [
     'Texts' => 'Tekster',
     'Consent log' => 'Samtykkelogg',
     'Manage services' => 'Administrere tjenester',
+    'Services can add scripts to every page on the website. The scripts also run for logged-in admins and can act on their behalf, so only give this permission to people you would trust as admins.' => 'Tjenester kan legge til skript på alle sider på nettstedet. Skriptene kjører også for innloggede administratorer og kan handle på deres vegne, så gi bare denne tillatelsen til folk du ville stolt på som administratorer.',
     'Edit texts' => 'Redigere tekster',
     'View the consent log' => 'Se samtykkeloggen',
     'All services' => 'Alle tjenester',
