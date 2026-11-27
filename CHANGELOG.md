@@ -1,5 +1,14 @@
 # ConsentMate Changelog
 
+## 1.0.5 - 2026-11-27
+### Added
+- Added a warning to the "Manage services" permission: services can add scripts to every page, which also run for logged-in admins
+
+### Fixed
+- Fixed gated markup that wasn't output by ConsentMate being activated on sites with a nonce-based Content Security Policy
+- Fixed made-up names of a wildcard cookie (like `_ga_*`) filling the cookie report's allowance for cookies set without consent
+- Fixed cookie names with a `*` being reported, and added to services as wildcards
+
 ## 1.0.4 - 2026-11-04
 ### Added
 - Added updating services' cookies when their preset's cookies change. Cookies the client added, changed or deleted are kept as they are, and the service's Cookies field says what the last update changed
