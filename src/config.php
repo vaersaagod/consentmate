@@ -180,6 +180,8 @@ return [
 
         /*
          * The maximum number of consent saves per visitor (by IP) per minute.
+         * Behind a proxy or load balancer, set Craft's `trustedHosts` and
+         * `ipHeaders`, or clients can send any IP address they like.
          */
         //'rateLimit' => 30,
 

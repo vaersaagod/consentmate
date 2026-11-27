@@ -292,6 +292,10 @@ ConsentMate's scripts get Toolmate's nonce automatically when Toolmate's CSP hea
 
 With a nonce, the runtime only activates gated markup that ConsentMate output: `{% consent %}`, the `|consent` filter, `craft.consentmate.gate()` and the code of services. Each `<template>` it outputs is signed, and once the page is rendered, the signed ones get the request's nonce. A `<template data-consentmate>` that something else put on the page, like markup injected into it, is never run. Gated markup in `{% cache %}` blocks keeps working, since signatures don't change between requests. Don't change gated markup after it's output (with `|replace`, say): it no longer matches its signature, and stays inert.
 
+## Proxies and rate limiting
+
+The save endpoint is public, so it's rate limited per IP address (`rateLimit`), and the consent log's `ipHash` is made from the same address. ConsentMate gets it from Craft, which by default trusts the `X-Forwarded-For` header from anyone (`trustedHosts` is `['any']`). A client can then send any address it likes and get past the limit. In `config/general.php`, set `trustedHosts` to the IP ranges of your proxy or load balancer, and `ipHeaders` to the header it sets (like `['CF-Connecting-IP']` behind Cloudflare). A site that isn't behind a proxy can set `trustedHosts` to `[]`. Craft's own rate limits, like failed logins, need the same.
+
 ## Configuration
 
 ConsentMate is configured in `config/consentmate.php`. See [src/config.php](src/config.php) for every setting, with defaults:
@@ -316,7 +320,7 @@ ConsentMate is configured in `config/consentmate.php`. See [src/config.php](src/
 | `log` | enabled, `'P24M'` | `retention`, `userAgent`, `ipHash` (a keyed hash, never the IP) |
 | `cspNonce` | `null` | Toolmate's nonce, a string, or a callable |
 | `necessaryCookies` | ConsentMate's and Craft's cookies | Declared under "This website" |
-| `rateLimit` | `30` | Consent saves per visitor per minute |
+| `rateLimit` | `30` | Consent saves per visitor (by IP) per minute. See [Proxies and rate limiting](#proxies-and-rate-limiting) |
 | `cookieReport` | enabled, `'P90D'` | `retention`, `ignore` (cookie names with * wildcards) |
 | `presets` | `[]` | Add presets, change built-in ones, or remove them with `false` |
 
